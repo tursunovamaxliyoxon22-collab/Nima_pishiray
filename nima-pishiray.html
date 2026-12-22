@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Nima pishiray?</title>
+<meta name="claude:search" content="Nima pishiray?: har kuni nima pishirishni hal qilishga yordam beradigan ilova. Taomlarni turi va vaqti boʻyicha saralaydi, tasodifiy taom tanlaydi, haftalik ovqat rejasi tuzadi va xaridlar roʻyxatini avtomatik yigʻadi. Qisqa retsept va video retsept havolalari, sevimlilar, qidiruv bor. Uyda bor masalliqlarni belgilab, shulardan pishadigan taomni topadi; oʻz retseptlarni qoʻshish mumkin. Oʻzbek milliy taomlari, shirinliklar va oddiy masalliqli taomlar bor. Oila aʼzolari ovoz berib taom tanlaydi, parhez taomlar ham bor. Meal planner yoki dinner idea generator kabi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf6ee;--card:#fff;--ink:#251f17;--mute:#7a7060;--line:#e8dfcf;--accent:#d9541e;--accent-ink:#fff;--chip:#f1e9d8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1714;--card:#262220;--ink:#f3ece0;--mute:#a79c8a;--line:#3a342e;--accent:#ff7a45;--accent-ink:#1a0d05;--chip:#332d27}}
+:root[data-theme="dark"]{--bg:#1a1714;--card:#262220;--ink:#f3ece0;--mute:#a79c8a;--line:#3a342e;--accent:#ff7a45;--accent-ink:#1a0d05;--chip:#332d27}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:26px;margin:4px 0 2px}p.sub{margin:0 0 14px;color:var(--mute)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+button,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}
+.tabs button{flex:1}.tabs button{padding:9px 4px}
+.tabs button.on,.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{background:var(--chip);border:0;border-radius:99px;padding:6px 12px;font-size:14px}
+.big{width:100%;background:var(--accent);color:var(--accent-ink);border:0;font-weight:700;padding:14px;font-size:17px;margin:4px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.card.pick{border:2px solid var(--accent)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.nm{font-weight:700}.min{color:var(--mute);font-size:14px;white-space:nowrap}
+.ing{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.card select{width:100%;font-size:14px;padding:7px}
+.day{display:flex;align-items:center;gap:10px}
+.day b{width:34px;color:var(--mute)}.day span{flex:1}
+.day button{padding:4px 10px}
+label.it{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+label.it input{width:20px;height:20px}
+.chk{text-decoration:line-through;opacity:.5}
+.empty{text-align:center;color:var(--mute);padding:24px 0}
+.row2{display:flex;gap:8px;margin-top:10px}.row2 button{flex:1}
+</style>
+</head>
+<body>
+<main>
+<h1>Nima pishiray?</h1>
+<p class="sub">Taom tanlang, hafta rejasini tuzing, xaridlar roʻyxati tayyor boʻladi.</p>
+<div class="tabs"><button data-t="pick" class="on">Tanlash</button><button data-t="week">Hafta</button><button data-t="shop">Xaridlar</button><button data-t="vote">Ovoz</button></div>
+<div id="view"></div>
+</main>
+<script>
+var D=[
+["Tuxum qovurdoq","n",10,["tuxum","pomidor","piyoz","non"]],
+["Sutli guruch boʻtqa","n",25,["sut","guruch","qand","sariyogʻ"]],
+["Syrniki","n",25,["tvorog","tuxum","un","qand"]],
+["Omlet","n",10,["tuxum","sut","pishloq"]],
+["Qatiq va asal bilan non","n",5,["qatiq","asal","non"]],
+["Moshxoʻrda","t",50,["mosh","guruch","piyoz","sabzi","kartoshka"]],
+["Lagʻmon","t",70,["goʻsht","lagʻmon xamiri","piyoz","sabzi","bolgʻar qalampiri"]],
+["Mastava","t",60,["goʻsht","guruch","pomidor","kartoshka","piyoz"]],
+["Tovuq shoʻrva","t",45,["tovuq","kartoshka","sabzi","piyoz"]],
+["Makaron va qiyma","t",30,["makaron","qiyma","pomidor","piyoz"]],
+["Chuchvara","t",60,["un","qiyma","piyoz","qatiq"]],
+["Osh","k",100,["guruch","goʻsht","sabzi","piyoz","zira"]],
+["Manti","k",90,["un","goʻsht","piyoz","qovoq"]],
+["Kartoshka qovurma","k",25,["kartoshka","piyoz","yogʻ"]],
+["Tovuqli salat","k",20,["tovuq","bodring","pomidor","mayonez"]],
+["Pechda baliq","k",40,["baliq","limon","kartoshka"]],
+["Dimlama","k",80,["goʻsht","kartoshka","sabzi","karam","piyoz"]],
+["Tuxumli makaron","k",15,["makaron","tuxum","pishloq"]],
+["Bliny","n",25,["un","sut","tuxum","qand"]],
+["Sendvich","n",10,["non","pishloq","kolbasa","pomidor"]],
+["Sabzavotli shoʻrva","t",35,["kartoshka","sabzi","piyoz","karam","pomidor"]],
+["Grechka va tovuq","t",40,["grechka","tovuq","piyoz","sabzi"]],
+["Moshkichiri","t",50,["mosh","guruch","piyoz","sabzi"]],
+["Somsa","t",80,["un","goʻsht","piyoz","yogʻ"]],
+["Qovurilgan tovuq","k",50,["tovuq","sarimsoq","yogʻ","kartoshka"]],
+["Pitsa","k",45,["un","pishloq","pomidor","kolbasa"]],
+["Goʻshtli kartoshka","k",60,["goʻsht","kartoshka","piyoz","sabzi"]],
+["Sabzavotli ragu","k",40,["baqlajon","pomidor","bolgʻar qalampiri","kartoshka","piyoz"]],
+["Qaynatilgan tovuq va brokkoli","p",30,["tovuq","brokkoli","sabzi","limon"]],
+["Yengil sabzavot shoʻrva","p",30,["kabachok","sabzi","piyoz","kartoshka"]],
+["Grechka va qaynatilgan tuxum","p",20,["grechka","tuxum","bodring"]],
+["Pechda baliq va sabzavot","p",35,["baliq","kabachok","limon","pomidor"]],
+["Tvorog va meva","p",5,["tvorog","olma","asal"]],
+["Suli boʻtqa","p",15,["suli","sut","banan"]],
+["Yunon salati","p",10,["bodring","pomidor","pishloq","zaytun moyi"]],
+["Bugʻda pishgan tovuq","p",40,["tovuq","sabzi","kartoshka","piyoz"]]
+];
+[["Shirguruch","n",40,["guruch","sut","sariyogʻ","qand"]],
+["Atala","n",20,["un","sut","sariyogʻ"]],
+["Qatlama","n",60,["un","yogʻ","tuz"]],
+["Patir","n",60,["un","sut","yogʻ","tuz"]],
+["Qaymoq va non","n",5,["qaymoq","non","asal"]],
+["Halim","n",180,["bugʻdoy","goʻsht","piyoz","sariyogʻ"]],
+["Norin","t",90,["goʻsht","un","piyoz"]],
+["Shoʻrva","t",90,["goʻsht","kartoshka","sabzi","piyoz","pomidor","bolgʻar qalampiri"]],
+["Qovurma lagʻmon","t",70,["lagʻmon xamiri","goʻsht","piyoz","sabzi","bolgʻar qalampiri"]],
+["Ugra oshi","t",50,["un","goʻsht","kartoshka","piyoz","sabzi"]],
+["Chalop","t",15,["qatiq","bodring","ukrop","suv"]],
+["Xonim","t",90,["un","kartoshka","qiyma","piyoz"]],
+["Shivit oshi","t",50,["un","ukrop","goʻsht","qatiq","piyoz"]],
+["Tandir somsa","t",100,["un","goʻsht","piyoz","dumba yogʻi"]],
+["Qovoqli somsa","t",80,["un","qovoq","piyoz","yogʻ"]],
+["Koʻk somsa","t",50,["un","koʻkat","yogʻ","tuz"]],
+["Gumma","t",100,["un","goʻsht","kartoshka","piyoz","sabzi"]],
+["Shashlik","k",40,["goʻsht","piyoz","sirka","zira","non"]],
+["Lyulya kabob","k",40,["qiyma","piyoz","dumba yogʻi","non"]],
+["Jigar kabob","k",30,["jigar","dumba yogʻi","piyoz","non"]],
+["Qozon kabob","k",60,["goʻsht","kartoshka","piyoz","yogʻ"]],
+["Dolma","k",90,["uzum bargi","qiyma","guruch","piyoz"]],
+["Basma","k",80,["goʻsht","kartoshka","pomidor","piyoz","karam"]],
+["Qovoqli manti","k",90,["un","qovoq","piyoz","yogʻ"]],
+["Toʻy oshi","k",120,["guruch","goʻsht","sabzi","piyoz","zira","sarimsoq"]]].forEach(function(d){D.push(d.concat([0,"u"]))});
+["Osh","Moshxoʻrda","Lagʻmon","Mastava","Chuchvara","Manti","Somsa","Dimlama","Moshkichiri"].forEach(function(n){D.forEach(function(d){if(d[0]===n)d[5]="u"})});
+[["Tuxumli kartoshka","k",20,["kartoshka","tuxum","piyoz"]],
+["Tovuqli guruch","t",40,["guruch","tovuq","piyoz","sabzi"]],
+["Qovurilgan makaron","k",20,["makaron","piyoz","pomidor","tuxum"]],
+["Kartoshka shoʻrva","t",30,["kartoshka","piyoz","sabzi"]],
+["Tuxumli non","n",10,["non","tuxum","sut"]],
+["Sutli makaron","n",15,["makaron","sut","qand"]],
+["Kartoshka va qiyma","k",35,["kartoshka","qiyma","piyoz"]],
+["Pomidorli makaron","k",20,["makaron","pomidor","piyoz","sarimsoq"]]].forEach(function(d){D.push(d)});
+[["Chak-chak","d",60,["un","tuxum","asal","qand","yogʻ"],0,"u"],
+["Nishalda","d",40,["tuxum","qand","suv"],0,"u"],
+["Xalva","d",30,["un","qand","sariyogʻ","suv"],0,"u"],
+["Paxlava","d",90,["un","yongʻoq","qand","sariyogʻ","tuxum"],0,"u"],
+["Shirmoy non","d",60,["un","sut","tuxum","qand","sariyogʻ"],0,"u"],
+["Bugʻirsoq","d",30,["un","tuxum","qatiq","yogʻ","qand"],0,"u"],
+["Shirin qovoq","d",40,["qovoq","qand","sariyogʻ"],0,"u"],
+["Shakarpara","d",40,["un","tuxum","qand","yogʻ"],0,"u"],
+["Zarda","d",50,["guruch","qand","zafar","mayiz"],0,"u"],
+["Mevali salat","d",10,["olma","nok","qatiq","asal"]],
+["Sutli krem","d",20,["sut","qand","un"]],
+["Oddiy biskvit","d",50,["un","tuxum","qand","sut"]],
+["Sariyogʻli pechenye","d",30,["un","sariyogʻ","qand","tuxum"]],
+["Mannik","d",40,["manka","sut","tuxum","qand"]],
+["Guruchli puding","d",40,["guruch","sut","qand"]]].forEach(function(d){D.push(d)});
+var DAYS=["Du","Se","Ch","Pa","Ju","Sh","Ya"],KEY="nima-pishiray-v1";
+var S={plan:[null,null,null,null,null,null,null],done:{}},tab="pick",ft="s",fm=999,pick=null;
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.plan&&p.plan.length===7)S=p;if(!S.done)S.done={}}}catch(e){}
+if(!S.custom)S.custom=[];
+var BASE=D.length;
+var ob=S.base===undefined?28:S.base;
+if(!S.vote)S.vote={m:[],c:[],v:{}};
+if(ob<BASE){var sh=function(i){return i!==null&&i>=ob?i+BASE-ob:i};S.plan=S.plan.map(sh);S.vote.c=S.vote.c.map(sh);S.fav=(S.fav||[]).map(sh);Object.keys(S.vote.v).forEach(function(n){S.vote.v[n]=sh(S.vote.v[n])})}
+S.base=BASE;
+if(!S.pantry)S.pantry=[];
+if(!S.fav)S.fav=[];
+if(!S.vote)S.vote={m:[],c:[],v:{}};
+S.custom.forEach(function(c){D.push([c.n,c.t,c.m,c.g,c.x])});
+var have="",q="",showForm=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var RARE=["lagʻmon xamiri","dumba yogʻi","uzum bargi","bugʻdoy","zaytun moyi","brokkoli","grechka","suli","banan","baqlajon","kabachok","sirka","tvorog","limon","baliq","jigar","zafar","yongʻoq","manka","mayiz"];
+var R={
+"Osh":["Qozonga yogʻ solib, goʻshtni qovuring.","Piyoz va sabzini qoʻshib, tuz va zira soling.","Suv quyib, 40 daqiqa qaynating (zirvak).","Yuvilgan guruchni tekis solib, suv qoʻshing.","Suv singgach, bugʻda 20 daqiqa damlang."],
+"Tuxum qovurdoq":["Piyozni toʻgʻrab, yogʻda qovuring.","Pomidorni qoʻshib, 3 daqiqa dimlang.","Tuxumni sindirib soling, tuz seping.","3–4 daqiqada tayyor, non bilan torting."],
+"Omlet":["Tuxum, sut va tuzni aralashtiring.","Qizigan tovaga quying.","Ustiga pishloq seping, past olovda 5 daqiqa pishiring."],
+"Kartoshka qovurma":["Kartoshkani yupqa toʻgʻrang.","Qizigan yogʻda qopqoqsiz qovuring.","Piyoz va tuz qoʻshib, tillarang boʻlguncha qovuring."],
+"Makaron va qiyma":["Makaronni tuzli suvda qaynatib suzing.","Piyozni qovurib, qiymani qoʻshing.","Pomidor qoʻshib 10 daqiqa dimlang.","Makaron bilan aralashtiring."],
+"Tovuq shoʻrva":["Tovuqni suvda qaynatib, koʻpigini oling.","Piyoz, sabzi va kartoshkani yirik toʻgʻrab soling.","Tuz qoʻshib, 30 daqiqa past olovda pishiring."],
+"Moshxoʻrda":["Moshni 30 daqiqa qaynating.","Qovurilgan piyoz va sabzi, kartoshkani qoʻshing.","Guruch solib, tuz qoʻshing va yumshaguncha pishiring."],
+"Mastava":["Goʻshtni piyoz bilan qovuring, pomidor qoʻshing.","Suv quyib, kartoshkani soling.","Guruchni qoʻshib, 25 daqiqa pishiring."],
+"Tuxumli kartoshka":["Kartoshkani toʻgʻrab, yogʻda qovuring.","Piyozni qoʻshing.","Yumshagach tuxum sindirib, tuz seping va 3 daqiqa tutib turing."],
+"Pomidorli makaron":["Makaronni tuzli suvda qaynating.","Piyoz va sarimsoqni qovuring, pomidor qoʻshib 8 daqiqa dimlang.","Makaronni sousga aralashtiring."],
+"Sutli guruch boʻtqa":["Guruchni yuvib, suvda yarim pishiring.","Issiq sut, qand va tuz qoʻshing.","Past olovda aralashtirib, quyuqlashguncha pishiring, sariyogʻ soling."],
+"Kartoshka shoʻrva":["Piyoz va sabzini yogʻda yengil qovuring.","Suv quyib, kartoshkani soling.","Tuz qoʻshib, kartoshka yumshaguncha pishiring."],
+"Chalop":["Qatiqni sovuq suv bilan suyultiring.","Mayda toʻgʻralgan bodring, ukrop va tuz soling.","Muzdek holda non bilan iching."],
+"Bliny":["Tuxum, sut, qand va tuzni aralashtiring.","Un qoʻshib, boʻlaksiz suyuq xamir qiling.","Moyli tovada ikki tomonini tillarang qovuring."],
+"Oddiy biskvit":["Tuxum va qandni koʻpirguncha uring.","Un va sutni qoʻshib aralashtiring.","180 darajada 35–40 daqiqa pishiring."],
+"Manti":["Un, suv va tuzdan qattiq xamir qiling.","Goʻsht, piyoz, qovoq va tuzdan farsh tayyorlang.","Xamirni yoyib, kvadrat kesing, farsh solib buking.","Mantikashda bugʻda 45 daqiqa pishiring."]};
+function recipe(n){var r=R[n];return r?'<details style="margin:0 0 8px"><summary style="cursor:pointer;color:var(--accent);font-size:14px">Retsept</summary><ol style="margin:6px 0 0;padding-left:20px;font-size:14px">'+r.map(function(s){return '<li>'+esc(s)+'</li>'}).join("")+'</ol></details>':''}
+function vid(n){return '<a href="https://www.youtube.com/results?search_query='+encodeURIComponent(n+" tayyorlash usuli video")+'" target="_blank" rel="noopener" style="display:inline-block;margin:0 0 8px;color:var(--accent);font-size:14px;text-decoration:none">▶ Video retsept</a>'}
+var PAN=["tuxum","kartoshka","piyoz","sabzi","guruch","un","makaron","sut","non","goʻsht","tovuq","qiyma","pomidor","bodring","qand","yogʻ","sarimsoq","pishloq","qatiq","mosh","karam","sariyogʻ","asal","kolbasa"],BASIC=["tuz","suv","zira"];
+function miss(i){var h=hv();return D[i][3].filter(function(x){return BASIC.indexOf(x)<0&&!h.some(function(y){return x.toLowerCase().indexOf(y)>-1})}).join(", ")}
+function todayHtml(){var k=(new Date().getDay()+6)%7,i=S.plan[k];return i===null?'':'<div class="card pick"><div class="min">Bugun ('+DAYS[k]+') rejada</div><div class="nm">'+esc(D[i][0])+'</div><div class="ing" style="margin:2px 0 0">'+esc(D[i][3].join(", "))+' · '+D[i][2]+' daq</div></div>'}
+function simple(i){return D[i][1]!=="d"&&D[i][2]<=60&&D[i][3].every(function(x){return RARE.indexOf(x)<0})}
+function hv(){return have.toLowerCase().split(/[,\n]+/).map(function(s){return s.trim()}).filter(Boolean).concat(S.pantry.map(function(s){return s.toLowerCase()}))}
+function score(i){var h=hv();return D[i][3].filter(function(x){return BASIC.indexOf(x)>-1||h.some(function(y){return x.toLowerCase().indexOf(y)>-1})}).length}
+function list(){var l=D.map(function(d,i){return i}).filter(function(i){return !D[i][4]&&(!q||D[i][0].toLowerCase().indexOf(q)>-1)&&(ft==="all"||(ft==="u"?D[i][5]==="u":ft==="s"?simple(i):ft==="h"?score(i)===D[i][3].length:ft==="f"?S.fav.indexOf(i)>-1:D[i][1]===ft))&&D[i][2]<=fm});
+if(hv().length)l.sort(function(a,b){return score(b)-score(a)});return l}
+function cards(){var l=list(),h="";if(pick!==null&&l.indexOf(pick)>-1)h+=card(pick,true);l.forEach(function(i){if(i!==pick)h+=card(i,false)});return h||'<div class="empty">'+(ft==="h"&&!hv().length?"Yuqoridan uyda bor masalliqlarni belgilang.":"Bunday taom topilmadi.")+'</div>'}
+function card(i,hi){
+var d=D[i],o='<option value="">Haftaga qoʻshish…</option>';
+DAYS.forEach(function(n,k){o+='<option value="'+k+'">'+n+(S.plan[k]!==null?" (almashtirish)":"")+'</option>'});
+return '<div class="card'+(hi?" pick":"")+'"><div class="top"><span class="nm">'+esc(d[0])+'</span><span class="min">'+d[2]+' daq <button data-fav="'+i+'" aria-label="Sevimli" style="border:0;background:none;padding:0 0 0 6px;font-size:18px;color:var(--accent)">'+(S.fav.indexOf(i)>-1?"♥":"♡")+'</button></span></div><div class="ing">'+esc(d[3].map(function(x){return RARE.indexOf(x)>-1?x+"*":x}).join(", "))+(d[3].some(function(x){return RARE.indexOf(x)>-1})?' · *topish qiyin boʻlishi mumkin':'')+(hv().length?' · <b style="color:var(--accent)">'+score(i)+'/'+d[3].length+' bor</b>'+(score(i)<d[3].length?'<br>Yetishmaydi: '+esc(miss(i)):''):'')+'</div>'+recipe(d[0])+vid(d[0])+'<select data-add="'+i+'">'+o+'</select>'+(i>=BASE?'<button data-del="'+i+'" style="margin-top:6px;font-size:13px;padding:4px 10px">Oʻchirish</button>':'')+'</div>'}
+function chips(arr,cur,key){return '<div class="chips">'+arr.map(function(a){return '<button class="chip'+(cur===a[0]?" on":"")+'" data-'+key+'="'+a[0]+'">'+a[1]+'</button>'}).join("")+'</div>'}
+function voteHtml(){
+var V=S.vote,h='<div class="card"><div class="nm">Oila aʼzolari</div><div class="chips" style="margin:8px 0">'+V.m.map(function(n){return '<button class="chip" data-rmm="'+esc(n)+'">'+esc(n)+' ✕</button>'}).join("")+'</div><div class="row2" style="margin:0"><input id="mn" placeholder="Ism" maxlength="20" style="flex:2;padding:10px"><button id="ma">Qoʻshish</button></div></div>';
+var o='<option value="">Nomzod taom qoʻshish…</option>';
+D.forEach(function(d,i){if(!d[4])o+='<option value="'+i+'">'+esc(d[0])+'</option>'});
+h+='<div class="card"><div class="nm">Nomzod taomlar ('+V.c.length+'/8)</div><div class="ing">'+(V.c.length?esc(V.c.map(function(i){return D[i][0]}).join(", ")):"Hali tanlanmagan")+'</div><select id="addc" style="width:100%">'+o+'</select><div class="row2"><button id="rc3">Tasodifiy 3 ta</button><button id="clc">Tozalash</button></div></div>';
+if(V.m.length<1||V.c.length<2)return h+'<div class="empty">Ovoz berish uchun kamida 1 ta oila aʼzosi va 2 ta nomzod taom kerak.</div>';
+V.m.forEach(function(n){h+='<div class="card"><div class="nm">'+esc(n)+(V.v[n]!==undefined?' <span class="min">✓ ovoz berdi</span>':'')+'</div><div class="chips" style="margin:8px 0 0">'+V.c.map(function(i){return '<button class="chip'+(V.v[n]===i?' on':'')+'" data-vote="'+i+'" data-who="'+esc(n)+'">'+esc(D[i][0])+'</button>'}).join("")+'</div></div>'});
+var cnt={},max=0;V.c.forEach(function(i){cnt[i]=0});
+V.m.forEach(function(n){var i=V.v[n];if(cnt[i]!==undefined)cnt[i]++});
+V.c.forEach(function(i){if(cnt[i]>max)max=cnt[i]});
+h+='<div class="card pick"><div class="nm" style="margin-bottom:8px">Natija</div>'+V.c.map(function(i){return '<div style="margin-bottom:8px"><div class="top"><span>'+esc(D[i][0])+'</span><b>'+cnt[i]+'</b></div><div style="height:8px;border-radius:4px;background:var(--chip)"><div style="height:8px;border-radius:4px;background:var(--accent);width:'+(max?cnt[i]/max*100:0)+'%"></div></div></div>'}).join("")+'</div>';
+var win=V.c.filter(function(i){return max>0&&cnt[i]===max});
+if(win.length){h+='<div class="nm" style="margin:10px 0 6px">'+(win.length>1?"Durang! Teng ovoz olganlar:":"🏆 Gʻolib:")+'</div>';win.forEach(function(i){h+=card(i,true)})}
+return h+'<button id="rv" style="width:100%">Ovozlarni tozalash</button>'}
+function render(){
+document.querySelectorAll(".tabs button").forEach(function(b){b.className=b.dataset.t===tab?"on":""});
+var h="";
+if(tab==="pick"){
+h+=todayHtml()+'<input id="q" placeholder="Taom nomi boʻyicha qidirish" value="'+esc(q)+'" style="width:100%;margin-bottom:10px;padding:11px 12px">';
+h+=chips([["all","Hammasi"],["h","Uyda bor"],["f","♥ Sevimli"],["s","Oddiy"],["u","Oʻzbek"],["n","Nonushta"],["t","Tushlik"],["k","Kechki ovqat"],["p","Parhez"],["d","Shirinlik"]],ft,"ft");
+h+=chips([[999,"Istalgan vaqt"],[30,"Tez (30 daq gacha)"],[60,"60 daq gacha"]],fm,"fm");
+h+='<div class="nm" style="margin:2px 0 6px">Uyda nima bor? Bosib belgilang</div><div class="chips">'+PAN.map(function(x){return '<button class="chip'+(S.pantry.indexOf(x)>-1?' on':'')+'" data-pan="'+x+'">'+x+'</button>'}).join("")+'</div>';
+h+='<input id="have" placeholder="Yana nima bor? (vergul bilan yozing)" value="'+esc(have)+'" style="width:100%;margin-bottom:10px;padding:11px 12px">';
+h+='<button class="big" id="rnd">🎲 Menga tanlab ber</button>';
+h+='<button id="tf" style="width:100%;margin-bottom:10px">'+(showForm?"Yopish":"+ Oʻz taomimni qoʻshish")+'</button>';
+if(showForm)h+='<div class="card"><input id="cn" placeholder="Taom nomi" maxlength="40" style="width:100%;margin-bottom:8px;padding:10px"><div class="row2" style="margin:0 0 8px"><select id="ct"><option value="n">Nonushta</option><option value="t">Tushlik</option><option value="k">Kechki ovqat</option><option value="p">Parhez</option><option value="d">Shirinlik</option></select><input id="cm" type="number" min="1" placeholder="Daqiqa" style="width:100%;padding:10px"></div><input id="cg" placeholder="Masalliqlar (vergul bilan)" style="width:100%;margin-bottom:8px;padding:10px"><button class="big" id="cs" style="margin:0">Saqlash</button></div>';
+h+='<div id="lst">'+cards()+'</div>';
+}else if(tab==="week"){
+DAYS.forEach(function(n,k){var i=S.plan[k];
+h+='<div class="card day"><b>'+n+'</b><span>'+(i===null?'<i style="color:var(--mute)">tanlanmagan</i>':esc(D[i][0])+' <span class="min">'+D[i][2]+' daq</span>')+'</span>'+(i===null?'':'<button data-rm="'+k+'" aria-label="Olib tashlash">✕</button>')+'</div>'});
+h+='<div class="row2"><button id="fill">Boʻsh kunlarni toʻldir</button><button id="clr">Tozalash</button></div>';
+}else if(tab==="vote"){
+h+=voteHtml();
+}else{
+var m={};S.plan.forEach(function(i){if(i!==null)D[i][3].forEach(function(x){m[x]=1})});
+var k0=Object.keys(m).sort(),k=k0.filter(function(x){return S.pantry.indexOf(x)<0&&BASIC.indexOf(x)<0}),hv2=k0.filter(function(x){return k.indexOf(x)<0});
+if(!k0.length)h+='<div class="empty">Avval haftalik reja tuzing, xaridlar shu yerda chiqadi.</div>';else if(!k.length)h+='<div class="empty">Hammasi uyda bor, xarid shart emas 🎉</div>';
+k.forEach(function(x){var c=S.done[x];h+='<label class="it"><input type="checkbox" data-ck="'+esc(x)+'"'+(c?" checked":"")+'><span class="'+(c?"chk":"")+'">'+esc(x)+'</span></label>'});
+if(k.length)h+='<div class="row2"><button id="cpy">Nusxa olish</button><button id="rst">Belgilarni tozalash</button></div><div id="cpm" class="min" style="margin-top:6px"></div>';
+if(hv2.length)h+='<div class="ing" style="margin-top:14px">Uyda bor (xarid shart emas): '+esc(hv2.join(", "))+'</div>';
+}
+document.getElementById("view").innerHTML=h}
+document.addEventListener("click",function(e){
+var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+if(d.t){tab=d.t}
+else if(d.ft){ft=d.ft}
+else if(d.fm){fm=+d.fm}
+else if(b.id==="rnd"){var l=list();if(ft!=="d"&&ft!=="f")l=l.filter(function(i){return D[i][1]!=="d"});if(l.length)pick=l[Math.floor(Math.random()*l.length)]}
+else if(d.rm){S.plan[+d.rm]=null;save()}
+else if(b.id==="fill"){var fp=D.map(function(x,i){return i}).filter(function(i){return !D[i][4]&&D[i][1]!=="d"});S.plan=S.plan.map(function(i){return i!==null?i:fp[Math.floor(Math.random()*fp.length)]});save()}
+else if(b.id==="clr"){S.plan=[null,null,null,null,null,null,null];S.done={};save()}
+else if(b.id==="rst"){S.done={};save()}
+else if(b.id==="tf"){showForm=!showForm}
+else if(b.id==="cs"){var n=document.getElementById("cn").value.trim(),g=document.getElementById("cg").value.split(",").map(function(s){return s.trim()}).filter(Boolean),m=+document.getElementById("cm").value||30;
+if(!n||!g.length)return;var c={n:n.slice(0,40),t:document.getElementById("ct").value,m:m,g:g.slice(0,15)};S.custom.push(c);D.push([c.n,c.t,c.m,c.g]);save();showForm=false}
+else if(d.del){var di=+d.del;D[di][4]=1;S.custom[di-BASE].x=1;S.plan=S.plan.map(function(i){return i===di?null:i});S.vote.c=S.vote.c.filter(function(i){return i!==di});save()}
+else if(d.vote!==undefined){S.vote.v[d.who]=+d.vote;save()}
+else if(b.id==="ma"){var mn=document.getElementById("mn").value.trim().slice(0,20);if(!mn||S.vote.m.indexOf(mn)>-1||S.vote.m.length>=10)return;S.vote.m.push(mn);save()}
+else if(d.rmm!==undefined){S.vote.m=S.vote.m.filter(function(n){return n!==d.rmm});delete S.vote.v[d.rmm];save()}
+else if(b.id==="rc3"){var pool=D.map(function(x,i){return i}).filter(function(i){return !D[i][4]&&D[i][1]!=="d"});pool.sort(function(){return Math.random()-.5});S.vote.c=pool.slice(0,3);S.vote.v={};save()}
+else if(b.id==="clc"){S.vote.c=[];S.vote.v={};save()}
+else if(b.id==="rv"){S.vote.v={};save()}
+else if(d.pan!==undefined){var pi=S.pantry.indexOf(d.pan);if(pi>-1)S.pantry.splice(pi,1);else S.pantry.push(d.pan);save()}
+else if(d.fav!==undefined){var fi=S.fav.indexOf(+d.fav);if(fi>-1)S.fav.splice(fi,1);else S.fav.push(+d.fav);save()}
+else if(b.id==="cpy"){var txt="Xaridlar roʻyxati:\n"+Array.from(document.querySelectorAll("label.it span")).map(function(s){return "• "+s.textContent}).join("\n");var say=function(m){var el=document.getElementById("cpm");if(el)el.textContent=m};try{navigator.clipboard.writeText(txt).then(function(){say("Nusxa olindi ✓")},function(){say("Nusxa olib boʻlmadi")})}catch(x){say("Nusxa olib boʻlmadi")}return}
+else return;
+render()});
+document.addEventListener("change",function(e){
+var t=e.target;
+if(t.dataset.add!==undefined&&t.value!==""){S.plan[+t.value]=+t.dataset.add;save();tab="week";render()}
+else if(t.id==="addc"&&t.value!==""){var ci=+t.value;if(S.vote.c.indexOf(ci)<0&&S.vote.c.length<8)S.vote.c.push(ci);save();render()}
+else if(t.dataset.ck!==undefined){S.done[t.dataset.ck]=t.checked;save();render()}});
+document.addEventListener("input",function(e){if(e.target.id==="have"){have=e.target.value;document.getElementById("lst").innerHTML=cards()}else if(e.target.id==="q"){q=e.target.value.toLowerCase().trim();document.getElementById("lst").innerHTML=cards()}});
+render();
+</script>
+</body>
+</html>
